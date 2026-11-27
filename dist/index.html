@@ -17,8 +17,10 @@ if (location.protocol === "file:") {
 }
 </script>
 <link rel="stylesheet" href="style.css?v=19">
-<script defer src="language.js?v=22"></script>
+<link rel="stylesheet" href="collection-stories.css?v=1">
+<script defer src="language.js?v=23"></script>
 <script defer src="hero-gallery.js?v=2"></script>
+<script defer src="collection-stories.js?v=1"></script>
 <script defer src="records.js?v=5"></script>
 <script defer src="collection.js?v=15"></script>
 <script defer src="archive.js?v=21"></script>
@@ -29,7 +31,7 @@ if (location.protocol === "file:") {
 <header class="landing" id="top">
 <div class="top">
 <a class="brand" href="#top" aria-label="GRID 64 home" data-label="GRID 64 home"><i></i> GRID<span>/</span>64</a>
-<nav aria-label="Main navigation" data-label="Main navigation"><a href="#archive"><span data-i18n="Index">Index</span></a><a href="#study"><span data-i18n="Field notes">Field notes</span></a></nav>
+<nav aria-label="Main navigation" data-label="Main navigation"><a href="#archive"><span data-i18n="Index">Index</span></a><a href="#stories"><span data-i18n="Stories">Stories</span></a><a href="#study"><span data-i18n="Field notes">Field notes</span></a></nav>
 <div class="header-tools"><button type="button" id="open-editor" data-i18n="Add collection item">Add collection item</button><button type="button" id="language" lang="zh-Hans" aria-label="切换到中文">中文</button></div>
 </div>
 <section class="hero" aria-labelledby="hero-title">
@@ -55,6 +57,86 @@ if (location.protocol === "file:") {
 </section>
 </header>
 <main>
+<section class="story-study made" id="stories" aria-labelledby="made-title">
+  <div class="story-kicker">
+    <span data-i18n="Why I collect">Why I collect</span>
+    <span data-i18n="From the workbench">From the workbench</span>
+  </div>
+  <div class="story-intro" data-story-reveal>
+    <h2 id="made-title"><span data-i18n="MADE">MADE</span><br> <em><span data-i18n="TO KEEP.">TO KEEP.</span></em></h2>
+    <p data-i18n="Sometimes the detail I want to keep is one I have to put there myself.">Sometimes the detail I want to keep is one I have to put there myself.</p>
+  </div>
+  <div class="process-band" data-story-reveal>
+    <figure>
+      <img src="assets/process-03.webp" width="1000" height="1334" loading="lazy" decoding="async" alt="Applying waterslide decals to the pink Marin Kitagawa model shell" data-alt="Applying waterslide decals to the pink Marin Kitagawa model shell">
+      <figcaption data-i18n="Marin Kitagawa AMG / Applying the decals">Marin Kitagawa AMG / Applying the decals</figcaption>
+    </figure>
+    <div class="process-copy">
+      <span data-i18n="A character I wanted on my shelf" class="meta">A character I wanted on my shelf</span>
+      <h3><span data-i18n="From decal">From decal</span><br> <span data-i18n="to bodywork.">to bodywork.</span></h3>
+      <p data-i18n="I stripped the paint from a Kilo base and reworked it into the pink Marin Kitagawa livery.">I stripped the paint from a Kilo base and reworked it into the pink Marin Kitagawa livery.</p>
+      <p data-i18n="The workbench photo captures a stage the finished object hides. The curved body is what the image has to fit.">The workbench photo captures a stage the finished object hides. The curved body is what the image has to fit.</p>
+    </div>
+    <figure>
+      <img src="collection/photos/f78aeb4a-0e40-5c88-bc34-071ae892f487.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="Side view of the finished pink Marin Kitagawa AMG model" data-alt="Side view of the finished pink Marin Kitagawa AMG model">
+      <figcaption data-i18n="Marin Kitagawa AMG / Completed model">Marin Kitagawa AMG / Completed model</figcaption>
+    </figure>
+  </div>
+  <div class="detail-band" data-story-reveal>
+    <figure>
+      <img src="collection/photos/f958fc11-6755-59d8-b01d-3bf8da7c89f9.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="Close view of the green BMW model with its right headlamp darkened" data-alt="Close view of the green BMW model with its right headlamp darkened">
+      <figcaption data-i18n="BMW M4 GT3 / Green paint and the darkened headlamp">BMW M4 GT3 / Green paint and the darkened headlamp</figcaption>
+    </figure>
+    <div>
+      <span data-i18n="A race detail I wanted to preserve" class="meta">A race detail I wanted to preserve</span>
+      <h3><span data-i18n="One headlamp">One headlamp</span><br> <span data-i18n="goes dark.">goes dark.</span></h3>
+      <p data-i18n="For the green BMW, I recreated the black tape over the right headlamp. That small detail is what brings the race at Zandvoort back to me.">For the green BMW, I recreated the black tape over the right headlamp. That small detail is what brings the race at Zandvoort back to me.</p>
+    </div>
+  </div>
+  <div class="story-end" data-story-reveal>
+    <p><strong data-i18n="The details I choose to remake are part of what I collect.">The details I choose to remake are part of what I collect.</strong></p>
+    <span data-i18n="Model work and photographs / Su Yihong" class="meta">Model work and photographs / Su Yihong</span>
+  </div>
+</section>
+<section class="story-study four" id="liveries" aria-labelledby="liveries-title">
+  <div class="story-kicker">
+    <span data-i18n="How I look at the collection">How I look at the collection</span>
+    <span>Goodsmile Racing / AMG GT3</span>
+  </div>
+  <div class="four-intro" data-story-reveal>
+    <div class="anchor-number" aria-hidden="true">04</div>
+    <div class="story-intro">
+      <h2 id="liveries-title"><span data-i18n="SAME NUMBER.">SAME NUMBER.</span><br><em><span data-i18n="DIFFERENT CHARACTER.">DIFFERENT CHARACTER.</span></em></h2>
+      <p data-i18n="Look at the same side of each car. The number 4 repeats, while the colours and the way Miku is drawn change from version to version.">Look at the same side of each car. The number 4 repeats, while the colours and the way Miku is drawn change from version to version.</p>
+    </div>
+  </div>
+  <div class="specimens">
+    <article style="--swatch:#b3df96" aria-labelledby="livery-2020" data-story-reveal>
+      <header><h3 class="spec-year" id="livery-2020">2020</h3><span data-i18n="Handmade model" class="meta">Handmade model</span></header>
+      <img src="collection/photos/99c8e4c8-f441-5390-9958-4dc7b3639bdf.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="2020 Racing Miku AMG GT3 model, side view" data-alt="2020 Racing Miku AMG GT3 model, side view">
+      <p data-i18n="Light green and white. The figure sits within the broader pattern.">Light green and white. The figure sits within the broader pattern.</p>
+    </article>
+    <article style="--swatch:#ff7b73" aria-labelledby="livery-2024" data-story-reveal>
+      <header><h3 class="spec-year" id="livery-2024">2024</h3><span data-i18n="Collected model" class="meta">Collected model</span></header>
+      <img src="collection/photos/b288e509-ccf0-5867-9f9d-8f346b83bebc.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="2024 Racing Miku AMG GT3 model, side view" data-alt="2024 Racing Miku AMG GT3 model, side view">
+      <p data-i18n="The red nose and pale sides give this version a different rhythm.">The red nose and pale sides give this version a different rhythm.</p>
+    </article>
+    <article style="--swatch:#5ee0c7" aria-labelledby="livery-2025" data-story-reveal>
+      <header><h3 class="spec-year" id="livery-2025">2025</h3><span data-i18n="Collected model" class="meta">Collected model</span></header>
+      <img src="collection/photos/1fe07ebc-097f-536a-a54e-8fda6ea1fb08.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="2025 Racing Miku AMG GT3 model, side view" data-alt="2025 Racing Miku AMG GT3 model, side view">
+      <p data-i18n="Darker areas around the windows make the turquoise and pink more prominent.">Darker areas around the windows make the turquoise and pink more prominent.</p>
+    </article>
+    <article style="--swatch:#ffa66d" aria-labelledby="livery-2026" data-story-reveal>
+      <header><h3 class="spec-year" id="livery-2026">2026</h3><span data-i18n="Handmade model" class="meta">Handmade model</span></header>
+      <img src="collection/photos/4cc914da-66ea-541d-abd8-ddb1634001d9.jpg" width="1440" height="1440" loading="lazy" decoding="async" alt="2026 Racing Miku AMG GT3 model, side view" data-alt="2026 Racing Miku AMG GT3 model, side view">
+      <p data-i18n="A red rear wing and warm accents change the outline at a glance.">A red rear wing and warm accents change the outline at a glance.</p>
+    </article>
+  </div>
+  <div class="story-end" data-story-reveal>
+    <p><strong data-i18n="When I couldn’t buy the 2026 version, I made it.">When I couldn’t buy the 2026 version, I made it.</strong></p>
+    <p data-i18n="The livery was the reason I wanted that exact car. I stripped a base model, repainted it and applied new decals to keep this version alongside the earlier ones.">The livery was the reason I wanted that exact car. I stripped a base model, repainted it and applied new decals to keep this version alongside the earlier ones.</p>
+  </div>
+</section>
 <section class="archive section" id="archive" aria-labelledby="archive-title">
 <div class="section-head"><p class="eyebrow"><b>01</b> / <span data-i18n="OBJECT RECORDS">OBJECT RECORDS</span></p><h2 id="archive-title" tabindex="-1"><span data-i18n="The grid">The grid</span><span>.</span></h2><p><span data-i18n="Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.">Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.</span></p></div>
 <div class="controls">
