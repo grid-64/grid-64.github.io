@@ -84,5 +84,13 @@ Object.assign(ZH, {
   "Look at the same side of each car. The number 4 repeats, while the colours and the way Miku is drawn change from version to version.": "从同一侧看这四辆车。4 号一直在，配色和初音未来的画法却一版一个样。",
   "When I couldn’t buy the 2026 version, I made it.": "买不到 2026 款，我就自己做了一辆。",
   "The livery was the reason I wanted that exact car. I stripped a base model, repainted it and applied new decals to keep this version alongside the earlier ones.": "我想收藏的就是这一年的涂装。我给底模脱漆、重新喷漆、贴上水贴，让 2026 款也能和之前几款摆在一起。",
-  "Stories": "收藏故事"
+  "Stories": "收藏故事",
+  "My first race in person": "第一次现场观赛",
+  "Shanghai / March 2025": "上海／2025 年 3 月",
+  "Chinese Grand Prix / Filmed from the stands by Su Yihong": "F1 中国大奖赛／苏益宏摄于看台",
+  "FROM THE SCREEN": "从屏幕前",
+  "TO THE STANDS.": "到看台上。",
+  "During the pandemic, while I was taking classes from home, I stumbled across some Formula 1 highlights. I started going back through older races. After high school, I had more time and began following the season much more closely.": "疫情期间，我在家上网课，无意中刷到了 F1 的比赛集锦，从那以后就开始找以前的比赛来看。高中毕业后，空闲时间多了，我也开始更频繁地追比赛。",
+  "I filmed this at the Chinese Grand Prix in Shanghai in March 2025, my first race in person. As a Ferrari fan, I was gutted when both cars were disqualified after the race for technical breaches. I still love remembering what it felt like to be in the stands that day.": "这段视频是我在 2025 年 3 月的上海中国大奖赛上拍的，那是我第一次到现场看 F1。作为法拉利车迷，赛后得知两辆车都因技术违规被取消成绩，当然很遗憾。现在想起那天坐在看台上的感觉，我还是很开心。",
+  "I hope to see a race in Japan before I finish my fourth year, and another in the UK if I go there for further study. The stories behind particular drivers and cars have drawn me into other series, too. Some of those stories are now on my shelf.": "我想在大四结束前去日本看一场比赛，以后去英国深造时，也想再到现场看一场。我常被某位车手或某辆赛车背后的故事吸引，也因此开始追其他赛事。其中一些故事，现在就摆在我的展柜里。"
 });

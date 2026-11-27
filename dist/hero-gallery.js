@@ -13,6 +13,7 @@ document.querySelectorAll(".hero-gallery").forEach(gallery => {
   let visible = false;
   let hovered = false;
   let timer;
+  let gesture;
 
   function show(index) {
     track.scrollTo({left: index * track.clientWidth, behavior: motion.matches ? "instant" : "smooth"});
@@ -44,7 +45,31 @@ document.querySelectorAll(".hero-gallery").forEach(gallery => {
     captions.forEach((caption, i) => { caption.hidden = i !== active; });
     if (count) count.textContent = `${String(active + 1).padStart(2, "0")} / ${String(dots.length).padStart(2, "0")}`;
   }, {passive: true});
-  track.addEventListener("pointerdown", () => setPlaying(false));
+  track.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.pointerType === "mouse") return;
+    gesture = {id: event.pointerId, x: event.clientX, y: event.clientY, index: active, axis: null};
+    track.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener("pointermove", event => {
+    if (gesture?.id !== event.pointerId || gesture.axis) return;
+    const x = Math.abs(event.clientX - gesture.x);
+    const y = Math.abs(event.clientY - gesture.y);
+    if (Math.max(x, y) < 12) return;
+    gesture.axis = x > y * 1.35 ? "horizontal" : "vertical";
+  });
+  track.addEventListener("pointerup", event => {
+    if (gesture?.id !== event.pointerId) return;
+    const {axis, x, y, index} = gesture;
+    gesture = undefined;
+    const distance = event.clientX - x;
+    if (axis !== "horizontal" || Math.abs(distance) < 32 || Math.abs(distance) <= Math.abs(event.clientY - y) * 1.35) return;
+    setPlaying(false);
+    const direction = distance < 0 ? 1 : -1;
+    show((index + direction + dots.length) % dots.length);
+  });
+  track.addEventListener("lostpointercapture", event => {
+    if (gesture?.id === event.pointerId) gesture = undefined;
+  });
   toggle.addEventListener("click", () => setPlaying(!playing));
   dots.forEach((dot, index) => dot.addEventListener("click", () => {
     setPlaying(false);
