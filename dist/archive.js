@@ -84,9 +84,42 @@ const matchesMode = (x, m) => m === "all" || (m === "f1" && x.series === "Formul
 const isCollected = x => x.status === "collected";
 const SAFETY_CAR_SPEC = "Safety Car";
 const isSafetyCar = x => x.spec === SAFETY_CAR_SPEC;
-const objectImage = (x, preview = false, priority = false) => x.photo
-  ? `<img class="object-photo" src="${esc(sessionPhotos.get(x.id) || (preview && (referenceImagePath(x.previewPhoto) ? x.previewPhoto : x.thumbnail)) || x.photo)}" alt="${esc(localized(x,"photoAlt") || displayName(x))}" decoding="async"${preview ? (priority && location.hash.startsWith("#archive") ? ' fetchpriority="high"' : ' loading="lazy"') : ' fetchpriority="high"'}>`
-  : diagram(x);
+const cardPhotoObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries, observer) => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting || !target.dataset.coverSrc) continue;
+    observer.unobserve(target);
+    if (target.dataset.coverSrcset) target.srcset = target.dataset.coverSrcset;
+    target.src = target.dataset.coverSrc;
+    delete target.dataset.coverSrc;
+    delete target.dataset.coverSrcset;
+  }
+}, {rootMargin:"450px 0px"}) : null;
+function webPhoto(path, width) {
+  return referenceImagePath(path) ? `collection/web/${path.split("/").pop()}-${width}.webp` : path;
+}
+function objectImage(x, preview = false, priority = false) {
+  if (!x.photo) return diagram(x);
+  const cover = [x.previewPhoto, x.thumbnail, x.photo].find(referenceImagePath);
+  const sessionPhoto = sessionPhotos.get(x.id);
+  const source = sessionPhoto || (preview && cover) || x.photo;
+  const sizes = "(max-width: 670px) 46vw, (max-width: 950px) 30vw, 22vw";
+  const eager = !preview || (priority && location.hash.startsWith("#archive"));
+  const defer = !eager && cardPhotoObserver;
+  const sources = preview && !sessionPhoto && cover
+    ? ` ${defer ? "data-cover-srcset" : "srcset"}="${webPhoto(cover,360)} 360w, ${webPhoto(cover,560)} 560w" sizes="${sizes}" data-original="${esc(cover)}"`
+    : "";
+  const priorityAttributes = eager ? ' fetchpriority="high"' : defer ? "" : ' loading="lazy"';
+  return `<img class="object-photo" ${defer ? "data-cover-src" : "src"}="${esc(source)}"${sources} alt="${esc(localized(x,"photoAlt") || displayName(x))}" decoding="async"${priorityAttributes}>`;
+}
+// Keep older cached pages and freshly published editor records usable during deployments.
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.dataset.original) return;
+  const original = image.dataset.original;
+  delete image.dataset.original;
+  image.removeAttribute("srcset");
+  image.src = original;
+}, true);
 function displayName(x) {return LANG==="zh" && x.carZh ? x.carZh : x.car;}
 function localized(x, field) {return LANG==="zh" && x[field+"Zh"] ? x[field+"Zh"] : x[field];}
 function tagLabel(key,value) {
@@ -153,7 +186,7 @@ const milestoneResize = typeof ResizeObserver === "function" ? new ResizeObserve
 function renderGroups(list, field) {
   if (!list.length) return "";
   let position = 0;
-  const grid = items => `<div class="cards">${items.map(item=>card(item,position++<4)).join("")}</div>`;
+  const grid = items => `<div class="cards">${items.map(item=>card(item,position++<2)).join("")}</div>`;
   if (!field) return grid(list);
   const groups = new Map();
   for (const record of list) {
@@ -173,6 +206,7 @@ function renderGroups(list, field) {
 }
 const englishCarOrder = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
 let archiveReady = false;
+let renderedCards;
 function update() {
   if (!archiveReady) return;
   const records=archiveRecords();
@@ -185,9 +219,16 @@ function update() {
     const yearOrder = sortByYear ? Number(b.year || 0) - Number(a.year || 0) : 0;
     return safetyCarOrder || yearOrder || englishCarOrder.compare(a.car, b.car);
   });
-  milestoneResize?.disconnect();
-  $("cards").innerHTML = renderGroups(list, $("group").value);
-  $("cards").querySelectorAll(".card-milestone-window").forEach(label=>milestoneResize?.observe(label));
+  const group = $("group").value;
+  if (!renderedCards || renderedCards.lang !== LANG || renderedCards.group !== group ||
+      renderedCards.list.length !== list.length || list.some((record, index) => record !== renderedCards.list[index])) {
+    milestoneResize?.disconnect();
+    cardPhotoObserver?.disconnect();
+    $("cards").innerHTML = renderGroups(list, group);
+    $("cards").querySelectorAll(".card-milestone-window").forEach(label=>milestoneResize?.observe(label));
+    $("cards").querySelectorAll("[data-cover-src]").forEach(photo=>cardPhotoObserver?.observe(photo));
+    renderedCards = {lang: LANG, group, list};
+  }
   $("empty").hidden = list.length !== 0;
   $("empty-message").textContent=t(favoritesOnly?"No favorites in this view. Select the heart on a car to save it.":"No records match those filters.");
   $("favorites-only").setAttribute("aria-pressed",String(favoritesOnly));
@@ -258,6 +299,14 @@ function collectorNote(x) {
   </section>`;
 }
 const dialog = $("record");
+const referenceObserver = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries, observer) => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    observer.unobserve(target);
+    target.src = target.dataset.referencePreview;
+    delete target.dataset.referencePreview;
+  }
+}, {root: dialog, rootMargin: "160px 0px"}) : null;
 let currentRecord=null;
 let currentPhotos=[];
 let showingRecordRoute=false;
@@ -270,7 +319,7 @@ function gallery(x) {
   return `<div class="gallery-main"><img class="object-photo" src="${esc(primary)}" alt="${esc(localized(x,"photoAlt") || displayName(x))}" fetchpriority="high" decoding="async"></div>
     <p class="gallery-caption">${t("MODEL PHOTOGRAPH")} / <span id="gallery-count">1 / ${currentPhotos.length}</span></p>
     <div class="gallery-thumbs" role="group" aria-label="${t("Model photos")}">
-    ${currentPhotos.map((path,index)=>`<button type="button" data-photo-index="${index}" aria-label="${galleryPhotoLabel(index)}" aria-pressed="${index===0}"><img src="${esc(path)}" alt="" loading="lazy" decoding="async" fetchpriority="low"></button>`).join("")}
+    ${currentPhotos.map((path,index)=>`<button type="button" data-photo-index="${index}" aria-label="${galleryPhotoLabel(index)}" aria-pressed="${index===0}"><img src="${esc(webPhoto(path,176))}"${referenceImagePath(path) ? ` data-original="${esc(path)}"` : ""} alt="" loading="lazy" decoding="async" fetchpriority="low"></button>`).join("")}
     </div>`;
 }
 function selectGalleryPhoto(index) {
@@ -316,7 +365,7 @@ function referenceSection(x, images) {
     const license=licenseUrl?`<a href="${esc(licenseUrl)}" target="_blank" rel="noopener noreferrer">${esc(localized(image,"licenseLabel") || t("Image license"))} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>`:"";
     const attribution=[source,license].filter(Boolean).join(" · ");
     return `<figure class="reference-figure">
-      ${image.sourceOnly ? `<a class="reference-source-photo" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t("Open original photo")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>` : `<a class="reference-image" href="${esc(image.src)}" target="_blank" rel="noopener noreferrer"><img src="${esc(image.src)}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>`}
+      ${image.sourceOnly ? `<a class="reference-source-photo" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t("Open original photo")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a>` : `<a class="reference-image" href="${esc(image.src)}" target="_blank" rel="noopener noreferrer"><img ${referenceObserver ? "data-reference-preview" : "src"}="${esc(webPhoto(image.src,720))}" data-original="${esc(image.src)}" alt="${esc(alt)}" decoding="async" fetchpriority="low"></a>`}
       <figcaption><span class="reference-number">${String(index+1).padStart(2,"0")}</span><div>${caption?`<p>${esc(caption)}</p>`:""}${attribution?`<p class="reference-credit">${attribution}</p>`:""}</div></figcaption>
     </figure>`;
   }).join("");
@@ -347,6 +396,8 @@ function openRecord(id, previewRecord=null) {
     <div class="detail-main"><p class="eyebrow">${[t(x.series),safetyCar&&t(SAFETY_CAR_SPEC),x.year,raceNumber(x)].filter(Boolean).map(esc).join(" / ")}</p><h2 id="record-title">${esc(displayName(x))}</h2>${links?`<div class="record-actions">${favoriteButton(x,true)} <a class="record-permalink" href="${esc(recordHref(x.id))}">${t("Record link")} <span class="direction-icon direction-up-right" aria-hidden="true"></span></a></div>`:""}${collectorNote(x)}${details}</div>
   </div>${referenceSection(x,refImages)}${extra ? `<div class="detail-note">${extra}</div>` : ""}`;
   if (!dialog.open) dialog.showModal(); else dialog.scrollTop = 0;
+  referenceObserver?.disconnect();
+  dialog.querySelectorAll("[data-reference-preview]").forEach(image => referenceObserver?.observe(image));
   $("close-record").focus();
 }
 $("cards").addEventListener("click", e => {
@@ -401,6 +452,7 @@ $("record-content").addEventListener("click", e => {
 });
 $("close-record").addEventListener("click", ()=>dialog.close());
 dialog.addEventListener("close",()=>{
+  referenceObserver?.disconnect();
   showingRecordRoute=false;
   if(routeRecordId()) {
     history.replaceState(null,"",activeTag?tagHref(...activeTag):"#archive");

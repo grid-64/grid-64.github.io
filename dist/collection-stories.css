@@ -1,6 +1,5 @@
 .story-study{
   --frame:#23282b;
-  --story-serif: Georgia, serif;
   --story-blue:var(--accent);
   --story-blue-on-paper:#075d7a;
   --story-mono:var(--mono);
@@ -62,7 +61,7 @@
 .trackside-copy p+p{margin-top:15px}
 .story-study.made{background:var(--paper);color:var(--ink);--frame:#a9aba3}
 .made .story-kicker span:first-child,.made .meta,.made h2 em{color:var(--story-blue-on-paper)}
-.made .story-intro p{font:23px/1.28 var(--story-serif)}
+.made .story-intro p{font-size:23px;line-height:1.4}
 .made .process-band{
   display:grid;gap:20px;
   grid-template-columns:1fr .66fr 1fr;align-items:center;
@@ -138,7 +137,6 @@
 }
 :lang(zh-Hans) .story-study h3,
 :lang(zh-Hans) .story-end p:first-child {letter-spacing: -.025em}
-:lang(zh-Hans) .made .story-intro p {font-family: var(--sans)}
 :lang(zh-Hans) .story-study .story-kicker,
 :lang(zh-Hans) .story-study figcaption,
 :lang(zh-Hans) .story-study .meta {letter-spacing: .06em}

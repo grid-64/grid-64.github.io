@@ -26,6 +26,11 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Build responsive photo previews
+        run: |
+          python3 -m venv "$RUNNER_TEMP/grid64-images"
+          "$RUNNER_TEMP/grid64-images/bin/python" -m pip install --disable-pip-version-check Pillow==13.0.0
+          "$RUNNER_TEMP/grid64-images/bin/python" scripts/prepare-images.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload website only
