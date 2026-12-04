@@ -18,6 +18,21 @@ const ZH = {
 "Collection editor":"收藏编辑","Close editor":"关闭编辑器","New collection item":"新增藏品","Edit collection item":"编辑藏品","Choose an existing item to edit":"选择已有藏品进行编辑","New item":"新增藏品","Model name":"车型名称","Chinese name (optional)":"中文名称（选填）","Photo":"照片","Choose a JPG, PNG, WebP or a photo your browser can open.":"选择 JPG、PNG、WebP 或浏览器能打开的照片。","Race number":"车号","Race year":"赛季年份","Race / event":"分站／赛事","Why I collected it (Chinese, optional)":"收藏原因（中文，选填）","Use the language you prefer; this note is kept as written.":"用你习惯的语言填写，网站会保留你的原文。","Year or approximate date":"年份或大概日期","e.g. 2024 or October 2024":"例如 2024 年或 2024 年 10 月","Save draft":"保存草稿","Preview draft":"预览草稿","Publish to GitHub":"发布到 GitHub","GitHub publishing":"GitHub 发布","Drafts stay on this device. Publishing makes the record and its photo public.":"草稿只保存在这台设备上。发布后，这条档案和照片将公开。","GitHub access token":"GitHub 访问令牌","Create a token on GitHub":"去 GitHub 创建令牌","Use a fine-grained token for this repository only, with Contents: Read and write. Paste it here for this publish; it is never saved.":"使用仅授权本仓库的细粒度令牌，权限选 Contents: Read and write。粘贴到此处仅用于本次发布，网站不会保存令牌。","Publish this photo and record publicly":"公开发布这张照片和档案","Cancel":"取消","Choose a photo before saving or publishing.":"保存或发布前，请先选择一张照片。","This photo could not be opened. Try JPG, PNG or WebP.":"无法打开这张照片，请尝试 JPG、PNG 或 WebP。","Preparing photo…":"正在处理照片…","Draft saved on this device.":"草稿已保存在这台设备上。","This browser could not save the draft. You can still publish it.":"浏览器无法保存草稿，仍可直接发布。","Publishing…":"正在发布…","Saved to GitHub. Pages will publish this revision after its next build.":"已保存到 GitHub。Pages 完成下一次构建后会更新网站。","The repository changed during publication. Try again to include the latest changes.":"发布时仓库有了新更新。请重试，以便保留最新修改。","The token must belong to the collection owner.":"令牌必须属于收藏网站的所有者。","GitHub could not complete this request. Check the token and repository access.":"GitHub 未完成请求，请检查令牌和仓库权限。","The record changed on GitHub. Reload before editing it again.":"GitHub 上的档案已变更，请刷新后再编辑。","You have an unsaved form. Close it without saving?":"表单还有未保存的修改。确定关闭？","Read the publishing guide":"查看发布说明"
 };
 let LANG="en";
+Object.assign(ZH, {
+  "Filter & display": "筛选与陈列",
+  "Display": "陈列方式",
+  "View results": "查看结果",
+  "Applied filters": "已选筛选",
+  "Reset filters": "重置筛选",
+  "Remove filter: {filter}": "移除条件：{filter}",
+  "Remove driver filter": "移除车手条件",
+  "Search": "搜索",
+  "One driver, three Ferraris": "一位车手，三辆法拉利",
+  "I lined up three of Leclerc’s No. 16s. Look for the number they share, then follow the changes in the wings, wheels and colour.": "我把勒克莱尔的三辆 16 号赛车正面排在一起。先找共同的车号，再看翼片、车轮和配色怎么变。",
+  "Red front wing": "红色前翼",
+  "Yellow Monza accents": "蒙扎站的黄色点缀",
+  "Blue-and-white front wing": "蓝白相间的前翼"
+});
 const t = (text) => LANG === "zh" ? ZH[text] || text : text;
 function translatePage() {
   document.documentElement.lang=LANG === "zh" ? "zh-Hans" : "en";

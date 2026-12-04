@@ -16,14 +16,14 @@ if (location.protocol === "file:") {
   location.replace(archiveUrl.href);
 }
 </script>
-<link rel="stylesheet" href="style.css?v=20">
-<link rel="stylesheet" href="collection-stories.css?v=4">
-<script defer src="language.js?v=26"></script>
+<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="collection-stories.css?v=5">
+<script defer src="language.js?v=27"></script>
 <script defer src="hero-gallery.js?v=3"></script>
 <script defer src="collection-stories.js?v=3"></script>
 <script defer src="records.js?v=5"></script>
 <script defer src="collection.js?v=15"></script>
-<script defer src="archive.js?v=22"></script>
+<script defer src="archive.js?v=23"></script>
 <script defer src="editor.js?v=8"></script>
 </head>
 <body>
@@ -162,23 +162,53 @@ if (location.protocol === "file:") {
 </section>
 <section class="archive section" id="archive" aria-labelledby="archive-title">
 <div class="section-head"><p class="eyebrow"><b>01</b> / <span data-i18n="OBJECT RECORDS">OBJECT RECORDS</span></p><h2 id="archive-title" tabindex="-1"><span data-i18n="The grid">The grid</span><span>.</span></h2><p><span data-i18n="Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.">Different scales, different racing worlds. Find a miniature by chassis, team, race number or model code.</span></p></div>
-<div class="controls">
-<div class="tabs" role="group" aria-label="Archive view" data-label="Archive view">
-<button type="button" data-mode="all" aria-pressed="true"><span data-i18n="All">All</span></button><button type="button" data-mode="f1" aria-pressed="false"><span data-i18n="Formula 1">Formula 1</span></button><button type="button" data-mode="gt3" aria-pressed="false">GT3</button><button type="button" data-mode="sgt" aria-pressed="false">Super GT</button><button type="button" data-mode="rally" aria-pressed="false"><span data-i18n="Rally">Rally</span></button><button type="button" data-mode="wec" aria-pressed="false"><span data-i18n="WEC album">WEC album</span></button><button type="button" data-mode="others" aria-pressed="false"><span data-i18n="Others">Others</span></button>
-</div>
+<section class="archive-selection" id="archive-selection" aria-labelledby="selection-title">
+  <div class="archive-selection-copy">
+    <h3 id="selection-title" data-i18n="One driver, three Ferraris">One driver, three Ferraris</h3>
+    <p data-i18n="I lined up three of Leclerc’s No. 16s. Look for the number they share, then follow the changes in the wings, wheels and colour.">I lined up three of Leclerc’s No. 16s. Look for the number they share, then follow the changes in the wings, wheels and colour.</p>
+  </div>
+  <div class="archive-selection-grid">
+    <a class="archive-selection-item" href="#record=51d4caf9-665a-51d1-a1c0-fb503ca9ff3e">
+      <img src="collection/web/c45572f4-788d-5583-88ce-4c582def0382.jpg-520.webp" srcset="collection/web/c45572f4-788d-5583-88ce-4c582def0382.jpg-176.webp 176w, collection/web/c45572f4-788d-5583-88ce-4c582def0382.jpg-520.webp 520w" sizes="(max-width: 670px) 30vw, (max-width: 920px) 29vw, 21vw" data-original="collection/photos/c45572f4-788d-5583-88ce-4c582def0382.jpg" width="520" height="520" loading="lazy" decoding="async" alt="">
+      <span class="archive-selection-meta"><strong>SF90</strong><time datetime="2019">2019</time></span>
+      <span class="archive-selection-note" data-i18n="Red front wing">Red front wing</span>
+    </a>
+    <a class="archive-selection-item" href="#record=88d7f598-959b-5117-b130-7399c7c4aade">
+      <img src="collection/web/529817e5-31ee-57e5-88e0-c0795f8012d1.jpg-520.webp" srcset="collection/web/529817e5-31ee-57e5-88e0-c0795f8012d1.jpg-176.webp 176w, collection/web/529817e5-31ee-57e5-88e0-c0795f8012d1.jpg-520.webp 520w" sizes="(max-width: 670px) 30vw, (max-width: 920px) 29vw, 21vw" data-original="collection/photos/529817e5-31ee-57e5-88e0-c0795f8012d1.jpg" width="520" height="520" loading="lazy" decoding="async" alt="">
+      <span class="archive-selection-meta"><strong>F1-75</strong><time datetime="2022">2022</time></span>
+      <span class="archive-selection-note" data-i18n="Yellow Monza accents">Yellow Monza accents</span>
+    </a>
+    <a class="archive-selection-item" href="#record=d0bb5ae5-7085-5b97-a4fd-0a26d90a137d">
+      <img src="collection/web/168e2bfd-d850-501c-b342-8920e71b4c0f.jpg-520.webp" srcset="collection/web/168e2bfd-d850-501c-b342-8920e71b4c0f.jpg-176.webp 176w, collection/web/168e2bfd-d850-501c-b342-8920e71b4c0f.jpg-520.webp 520w" sizes="(max-width: 670px) 30vw, (max-width: 920px) 29vw, 21vw" data-original="collection/photos/168e2bfd-d850-501c-b342-8920e71b4c0f.jpg" width="520" height="520" loading="lazy" decoding="async" alt="">
+      <span class="archive-selection-meta"><strong>SF-24</strong><time datetime="2024">2024</time></span>
+      <span class="archive-selection-note" data-i18n="Blue-and-white front wing">Blue-and-white front wing</span>
+    </a>
+  </div>
+</section>
+<div class="archive-browser" id="archive-browser">
+<div class="archive-toolbar">
 <label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" aria-label="Search the archive" data-label="Search the archive" placeholder="Search the archive" data-placeholder="Search the archive"></label>
+<button type="button" class="archive-filter-trigger" id="filter-trigger" aria-expanded="false" aria-controls="archive-filter-panel"><span data-i18n="Filter &amp; display">Filter &amp; display</span><span class="archive-chevron" aria-hidden="true"></span></button>
 </div>
-<div class="filter-line">
+<div class="archive-applied" id="archive-applied" hidden>
+<h3 id="applied-heading" tabindex="-1" data-i18n="Applied filters">Applied filters</h3>
+<button type="button" class="archive-reset" id="reset-filters" data-i18n="Reset filters">Reset filters</button>
+<ul id="filter-chips"></ul>
+</div>
+<div class="archive-filter-panel" id="archive-filter-panel" hidden>
+<div class="archive-facets" id="archive-facets"></div>
+<div class="archive-display">
+<h3 data-i18n="Display">Display</h3>
 <label><span data-i18n="Group by">Group by</span> <select id="group"><option value="" data-i18n="No grouping">No grouping</option><option value="maker" data-i18n="Model brand">Model brand</option><option value="series" data-i18n="Race series">Race series</option><option value="spec" data-i18n="Race category">Race category</option></select></label>
-<label><span data-i18n="Series">Series</span> <select id="series"><option value="" data-i18n="Any series">Any series</option><option value="Formula 1">Formula 1</option><option value="IMSA">IMSA</option><option value="Super GT">Super GT</option></select></label>
-<label><span data-i18n="Class / spec">Class / spec</span> <select id="spec"><option value="" data-i18n="Any class / spec">Any class / spec</option><option value="Formula 1">Formula 1</option><option value="GT3">GT3</option><option value="GT500">GT500</option><option value="GT300">GT300</option></select></label>
 <label><span data-i18n="Sort">Sort</span> <select id="order"><option value="name" data-i18n="Car name A–Z">Car name A–Z</option><option value="year" data-i18n="Newest race year">Newest race year</option></select></label>
-<button type="button" class="favorites-filter" id="favorites-only" aria-pressed="false"><span aria-hidden="true">♡</span> <span data-i18n="Favorites only">Favorites only</span></button>
 </div>
-<div class="active-tag" id="active-tag" hidden><span id="active-tag-name"></span><a href="#archive" aria-label="Clear related-objects filter" data-label="Clear related-objects filter"><span data-i18n="Clear ×">Clear ×</span></a></div>
+<label class="archive-option archive-favorites"><input type="checkbox" id="favorites-only"><span data-i18n="Favorites only">Favorites only</span></label>
+<button type="button" class="archive-done" id="filter-done" data-i18n="View results">View results</button>
+</div>
 <div class="result-line"><p id="result-count" aria-live="polite"></p><p id="record-status"></p></div>
 <div id="cards"></div>
-<div class="empty" id="empty" hidden><p id="empty-message">No records match those filters.</p><button type="button" id="clear">Clear filters</button></div>
+<div class="empty" id="empty" hidden><p id="empty-message">No records match those filters.</p><button type="button" id="remove-related"></button></div>
+</div>
 </section>
 <section class="concept section" id="concept" aria-labelledby="concept-title">
 <div class="concept-layout">

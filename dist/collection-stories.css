@@ -160,6 +160,8 @@
 :lang(zh-Hans) .story-study .story-kicker,
 :lang(zh-Hans) .story-study figcaption,
 :lang(zh-Hans) .story-study .meta {letter-spacing: .06em}
+.story-study :is(#made-title,#liveries-title){letter-spacing:-.045em;margin-left:-.025em}
+:lang(zh-Hans) .story-study :is(#made-title,#liveries-title){letter-spacing:0;margin-left:0}
 @media (max-width: 760px) {
   :lang(zh-Hans) .story-study h2 {font-size: clamp(38px, 10vw, 67px)}
   :lang(zh-Hans) .story-study.collection-purpose h2 {font-size:clamp(30px,8vw,56px)}

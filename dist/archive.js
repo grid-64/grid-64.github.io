@@ -48,9 +48,15 @@ function diagram(o) {
   ${body}
   </svg>`;
 }
-let mode = "all";
 let activeTag = null;
-let favoritesOnly = false;
+const facets = {
+  series: {label: "Race series", values: x => [x.series]},
+  spec: {label: "Race category", values: x => [x.spec, x.className]},
+  maker: {label: "Model brand", values: x => [x.maker]},
+  album: {label: "Photo album", values: x => [x.album]}
+};
+const selected = Object.fromEntries(Object.keys(facets).map(key => [key, new Set()]));
+const favoritesOnly = () => $("favorites-only").checked;
 const FAVORITES_KEY = "grid64:favorites:v1";
 function readFavorites() {
   try {
@@ -79,8 +85,7 @@ const readTag = () => {
   const pair = [...new URLSearchParams(location.hash.slice(9))][0];
   return pair && Object.hasOwn(tags, pair[0]) && pair[1] ? pair : null;
 };
-const albumModes = {wec: "WEC", others: "Others"};
-const matchesMode = (x, m) => m === "all" || (m === "f1" && x.series === "Formula 1") || (m === "gt3" && x.spec === "GT3") || (m === "sgt" && x.series === "Super GT") || (m === "rally" && x.series === "Rally") || (Object.hasOwn(albumModes, m) && x.album === albumModes[m]);
+const tagFacet = key => key === "className" ? "spec" : Object.hasOwn(facets, key) ? key : null;
 const isCollected = x => x.status === "collected";
 const SAFETY_CAR_SPEC = "Safety Car";
 const isSafetyCar = x => x.spec === SAFETY_CAR_SPEC;
@@ -123,6 +128,7 @@ document.addEventListener("error", event => {
 function displayName(x) {return LANG==="zh" && x.carZh ? x.carZh : x.car;}
 function localized(x, field) {return LANG==="zh" && x[field+"Zh"] ? x[field+"Zh"] : x[field];}
 function tagLabel(key,value) {
+  if (key === "album" && value === "WEC") return t("WEC album");
   if (LANG==="zh" && ["team","driver","maker","event"].includes(key)) {
     const translation=archiveRecords().find(x=>x[key]===value && x[key+"Zh"]);
     if (translation) return translation[key+"Zh"];
@@ -148,13 +154,13 @@ function toggleFavorite(button) {
   if(favorites.has(id)) favorites.delete(id); else favorites.add(id);
   try {localStorage.setItem(FAVORITES_KEY,JSON.stringify([...favorites]));} catch {}
   // Keep the current card nodes, including focus, when the result set is unchanged.
-  if(favoritesOnly) {
+  if(favoritesOnly()) {
     const position=[...$("cards").querySelectorAll("[data-favorite]")].indexOf(button);
     update();
     if(position>=0) {
       const remaining=$("cards").querySelectorAll("[data-favorite]");
       const next=remaining[Math.min(position,remaining.length-1)];
-      (next || $("favorites-only")).focus({preventScroll:true});
+      (next || $("filter-trigger")).focus({preventScroll:true});
     }
   }
   syncFavorites(id);
@@ -207,15 +213,28 @@ function renderGroups(list, field) {
 const englishCarOrder = new Intl.Collator("en", {numeric:true, sensitivity:"base"});
 let archiveReady = false;
 let renderedCards;
+function matchesFilters(record, words) {
+  const relatedFacet = activeTag && tagFacet(activeTag[0]);
+  const relatedMatch = activeTag && tags[activeTag[0]][1](record) === activeTag[1];
+  if (activeTag && !relatedFacet && !relatedMatch) return false;
+  for (const [key, facet] of Object.entries(facets)) {
+    const related = relatedFacet === key;
+    if (!related && !selected[key].size) continue;
+    if (!(related && relatedMatch) && !facet.values(record).some(value => selected[key].has(value))) return false;
+  }
+  return words.every(word => [record.car,record.carZh,record.team,record.teamZh,record.id,record.catalogId,record.item,record.maker,record.makerZh,record.driver,record.driverZh,record.event,record.eventZh,record.number,"#"+Number(record.number),record.series,record.year,record.spec,record.className,t(record.series),t(record.spec)].join(" ").toLowerCase().includes(word));
+}
 function update() {
   if (!archiveReady) return;
   const records=archiveRecords();
   $("crosslink").hidden=!records.some(x=>x.series==="Super GT"&&x.spec==="GT3");
-  const q = $("query").value.toLowerCase().trim().split(/\s+/).filter(Boolean), series = $("series").value, spec = $("spec").value;
-  const list = records.filter(x => (!favoritesOnly || favorites.has(x.id)) && (!activeTag || tags[activeTag[0]][1](x) === activeTag[1]) && matchesMode(x,mode) && (!series || x.series === series) && (!spec || x.spec === spec || x.className === spec) && q.every(word => [x.car,x.carZh,x.team,x.teamZh,x.id,x.catalogId,x.item,x.maker,x.makerZh,x.driver,x.driverZh,x.event,x.eventZh,x.number,"#"+Number(x.number),x.series,x.year,x.spec,x.className,t(x.series),t(x.spec)].join(" ").toLowerCase().includes(word)));
+  const words = $("query").value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const onlyFavorites = favoritesOnly();
+  const list = records.filter(record => (!onlyFavorites || favorites.has(record.id)) && matchesFilters(record, words));
+  const showF1 = list.length && list.every(record => record.series === "Formula 1");
   const sortByYear = $("order").value === "year";
   list.sort((a,b) => {
-    const safetyCarOrder = mode === "f1" ? Number(isSafetyCar(a)) - Number(isSafetyCar(b)) : 0;
+    const safetyCarOrder = showF1 ? Number(isSafetyCar(a)) - Number(isSafetyCar(b)) : 0;
     const yearOrder = sortByYear ? Number(b.year || 0) - Number(a.year || 0) : 0;
     return safetyCarOrder || yearOrder || englishCarOrder.compare(a.car, b.car);
   });
@@ -230,40 +249,121 @@ function update() {
     renderedCards = {lang: LANG, group, list};
   }
   $("empty").hidden = list.length !== 0;
-  $("empty-message").textContent=t(favoritesOnly?"No favorites in this view. Select the heart on a car to save it.":"No records match those filters.");
-  $("favorites-only").setAttribute("aria-pressed",String(favoritesOnly));
+  $("empty-message").textContent=t(onlyFavorites?"No favorites in this view. Select the heart on a car to save it.":"No records match those filters.");
+  $("remove-related").hidden = !activeTag;
+  if (activeTag) $("remove-related").textContent = activeTag[0] === "driver" ? t("Remove driver filter") : t("Remove filter: {filter}").replace("{filter}",tagLabel(...activeTag));
   $("result-count").textContent = `${String(list.length).padStart(2,"0")} / ${String(records.length).padStart(2,"0")} ${t("RECORDS")}`;
-  $("active-tag").hidden = !activeTag;
-  $("active-tag-name").textContent = activeTag ? `${t(tags[activeTag[0]][0])}: ${tagLabel(...activeTag)}` : "";
   $("record-status").textContent = list.length === 0 ? "" : list.every(isCollected) ? t("PERSONAL COLLECTION") : list.some(isCollected) ? t("COLLECTION & REFERENCE RECORDS") : t("REFERENCE RECORDS / OWNERSHIP UNCONFIRMED");
-  const albumMode = activeTag?.[0] === "album" && Object.keys(albumModes).find(key => albumModes[key] === activeTag[1]);
-  const activeMode = albumMode || mode;
-  document.querySelectorAll("[data-mode]").forEach(b => {b.hidden=b.dataset.mode!=="all"&&!records.some(x=>matchesMode(x,b.dataset.mode));b.setAttribute("aria-pressed",String(b.dataset.mode===activeMode));});
+  updateAppliedFilters();
 }
-function reset() {mode="all"; $("query").value=""; $("series").value=""; $("spec").value=""; $("order").value="name";}
-document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {if(activeTag?.[0]==="album") clearTag(); mode=b.dataset.mode; $("series").value=""; $("spec").value=""; update();}));
+function updateAppliedFilters() {
+  const chips = [];
+  if (activeTag) chips.push(["related", activeTag[1], t(tags[activeTag[0]][0]), tagLabel(...activeTag)]);
+  for (const [key, facet] of Object.entries(facets)) {
+    for (const value of selected[key]) chips.push([key,value,t(facet.label),tagLabel(key,value)]);
+  }
+  if ($("query").value.trim()) chips.push(["query", "", t("Search"), $("query").value.trim()]);
+  if (favoritesOnly()) chips.push(["favorite", "", "", t("Favorites only")]);
+  $("archive-applied").hidden = !chips.length;
+  const list = $("filter-chips");
+  const markup = chips.map(([key,value,label,name])=>{
+    const text = label ? `${label} · ${name}` : name;
+    return `<li><button type="button" data-remove="${key}" data-value="${esc(value)}" aria-label="${esc(t("Remove filter: {filter}").replace("{filter}",text))}">${esc(text)}<span aria-hidden="true">×</span></button></li>`;
+  }).join("");
+  if (list.dataset.markup !== markup) {
+    list.innerHTML = markup;
+    list.dataset.markup = markup;
+  }
+  $("archive-facets").querySelectorAll("[data-facet]").forEach(input => {
+    const key = input.dataset.facet;
+    input.checked = selected[key].has(input.value) || Boolean(activeTag && tagFacet(activeTag[0]) === key && activeTag[1] === input.value);
+  });
+}
+function clearSelections() {
+  for (const values of Object.values(selected)) values.clear();
+  $("query").value="";
+  $("favorites-only").checked=false;
+}
 let searchFrame;
 $("query").addEventListener("input", () => {
   cancelAnimationFrame(searchFrame);
   searchFrame=requestAnimationFrame(update);
 });
-$("favorites-only").addEventListener("click",()=>{favoritesOnly=!favoritesOnly;update();});
-window.addEventListener("storage",event=>{if(event.key===FAVORITES_KEY || event.key===null){favorites=readFavorites();if(favoritesOnly)update();syncFavorites();}});
-["group","series","spec","order"].forEach(k => $(k).addEventListener("change", update));
+window.addEventListener("storage",event=>{if(event.key===FAVORITES_KEY || event.key===null){favorites=readFavorites();if(favoritesOnly())update();syncFavorites();}});
+const setFilterPanel = open => {
+  $("archive-filter-panel").hidden = !open;
+  $("filter-trigger").setAttribute("aria-expanded", String(open));
+};
+$("filter-trigger").addEventListener("click", () => setFilterPanel($("archive-filter-panel").hidden));
+$("filter-done").addEventListener("click", () => {
+  setFilterPanel(false);
+  focusArchiveFilters();
+});
+$("archive-filter-panel").addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  setFilterPanel(false);
+  $("filter-trigger").focus();
+});
+$("archive-filter-panel").addEventListener("change", ({target}) => {
+  const key = target.dataset.facet;
+  if (key) {
+    if (target.checked) selected[key].add(target.value);
+    else {
+      selected[key].delete(target.value);
+      if (activeTag && tagFacet(activeTag[0]) === key && activeTag[1] === target.value) clearTag();
+    }
+  }
+  update();
+});
 function clearTag() {
-  if (activeTag) history.replaceState(null, "", "#archive");
+  if (activeTag && readTag()) history.replaceState(null, "", "#archive");
   activeTag = null;
 }
-$("clear").addEventListener("click", () => {favoritesOnly=false;clearTag(); reset(); update(); $("query").focus();});
-$("crosslink").addEventListener("click", () => {clearTag(); reset(); $("series").value="Super GT"; $("spec").value="GT3"; update(); $("archive").scrollIntoView({behavior:"instant"}); $("series").focus({preventScroll:true});});
+function focusArchiveFilters() {
+  $("archive-browser").scrollIntoView({behavior:"instant"});
+  ($("archive-applied").hidden ? $("filter-trigger") : $("applied-heading")).focus({preventScroll:true});
+}
+$("filter-chips").addEventListener("click", event => {
+  const button = event.target.closest("[data-remove]");
+  if (!button) return;
+  const index = [...$("filter-chips").querySelectorAll("button")].indexOf(button);
+  const {remove,value} = button.dataset;
+  if (remove === "related") clearTag();
+  else if (remove === "query") $("query").value = "";
+  else if (remove === "favorite") $("favorites-only").checked = false;
+  else selected[remove].delete(value);
+  update();
+  const remaining = $("filter-chips").querySelectorAll("button");
+  (remaining[Math.min(index, remaining.length - 1)] || $("filter-trigger")).focus({preventScroll:true});
+});
+$("reset-filters").addEventListener("click", () => {
+  clearTag();
+  clearSelections();
+  update();
+  focusArchiveFilters();
+});
+$("remove-related").addEventListener("click", () => {clearTag(); update(); focusArchiveFilters();});
+$("crosslink").addEventListener("click", () => {
+  clearTag();
+  clearSelections();
+  selected.series.add("Super GT");
+  selected.spec.add("GT3");
+  setFilterPanel(false);
+  update();
+  focusArchiveFilters();
+});
 function refreshFilters() {
   const rows=archiveRecords();
-  for(const [id,empty,values] of [["series","Any series",rows.map(x=>x.series)],["spec","Any class / spec",rows.flatMap(x=>[x.spec,x.className])]]) {
-    const select=$(id), saved=select.value;
-    select.replaceChildren(new Option(t(empty),""));
-    for(const value of [...new Set(values.filter(Boolean))].sort()) select.add(new Option(t(value),value));
-    select.value=[...select.options].some(x=>x.value===saved)?saved:"";
-  }
+  const previouslyOpen = new Map([...$("archive-facets").children].map(section=>[section.dataset.group,section.open]));
+  const desktop = !matchMedia("(max-width: 670px)").matches;
+  $("archive-facets").innerHTML = Object.entries(facets).map(([key,facet]) => {
+    const values = [...new Set(rows.flatMap(facet.values).filter(Boolean))].sort(englishCarOrder.compare);
+    if (!values.length) return "";
+    const expanded = previouslyOpen.get(key) ?? (desktop || key === "series");
+    const label = t(facet.label);
+    const options = values.map(value=>`<label class="archive-option"><input type="checkbox" data-facet="${key}" value="${esc(value)}"><span>${esc(tagLabel(key,value))}</span></label>`).join("");
+    return `<details class="archive-facet" data-group="${key}"${expanded ? " open" : ""}><summary>${esc(label)}<span class="archive-chevron" aria-hidden="true"></span></summary><div class="archive-options" role="group" aria-label="${esc(label)}">${options}</div></details>`;
+  }).join("");
 }
 function driverFlag(code) {
   if(typeof code!=="string" || !/^[A-Z]{2}$/i.test(code)) return "";
@@ -405,6 +505,12 @@ $("cards").addEventListener("click", e => {
   if(favorite) {toggleFavorite(favorite);return;}
   const b=e.target.closest("[data-record]"); if(b) openRecord(b.dataset.record);
 });
+$("archive-selection").addEventListener("click", event => {
+  const link = event.target.closest("a[href^='#record=']");
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  openRecord(new URLSearchParams(link.hash.slice(1)).get("record"));
+});
 function followRecordRoute() {
   const id=routeRecordId();
   if(!id) {
@@ -421,10 +527,10 @@ function followTag() {
   activeTag = readTag();
   if (activeTag) {
     if (dialog.open) dialog.close();
-    reset();
+    clearSelections();
+    setFilterPanel(false);
     update();
-    $("archive").scrollIntoView({behavior:"instant"});
-    $("archive-title").focus({preventScroll:true});
+    focusArchiveFilters();
   } else if (previous) {
     update();
     if (location.hash === "#archive") $("archive-title").focus({preventScroll:true});
